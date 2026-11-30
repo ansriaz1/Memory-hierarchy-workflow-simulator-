@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Memory Hierarchy — Visual Classroom Lab</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">MH</div><div><h1>Memory Hierarchy <span>Visual Lab</span></h1><p>Follow one piece of data through the computer</p></div></div>
+    <div class="tag">INTERACTIVE CLASSROOM SIMULATION</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div><div class="eyebrow">LEARN BY WATCHING</div><h2>Where does the CPU find the data?</h2>
+      <p>Choose an example, then move through the process one step at a time. Watch where the data is searched, where it is found, and how it travels back.</p></div>
+      <div class="hero-chip"><b>READ</b><span>request → search → retrieve → return</span></div>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel controls">
+        <div class="section-label">01 · CHOOSE AN EXAMPLE</div>
+        <label for="scenario">Learning scenario</label>
+        <select id="scenario">
+          <option value="ram">First time reading block 5 — RAM hit</option>
+          <option value="l1">Read block 5 again — L1 hit</option>
+          <option value="l2">Data is in L2 — L2 hit</option>
+          <option value="l3">Data is in L3 — L3 hit</option>
+          <option value="ssd">Page is not in RAM — SSD page fault</option>
+        </select>
+        <div class="address-box"><label for="address">Requested block / page</label><input id="address" value="5" maxlength="20"><small id="scenarioHint">A first request: caches are empty, but block 5 is already in RAM.</small></div>
+        <div class="button-stack">
+          <button id="start" class="primary">Start this example <span>▶</span></button>
+          <div class="button-row"><button id="next" class="secondary" disabled>Next step →</button><button id="auto" class="secondary" disabled>▶ Auto play</button></div>
+          <button id="reset" class="quiet">Reset example</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-head"><span>PROCESS PROGRESS</span><b id="progressText">Not started</b></div><div class="progress"><i id="progressBar"></i></div></div>
+        <div class="tip"><b>How to use:</b> Press <em>Next step</em> and read the explanation. Use <em>Auto play</em> when you want to watch the whole journey.</div>
+      </aside>
+
+      <section class="panel visual">
+        <div class="visual-head"><div><div class="section-label">02 · WATCH THE DATA MOVE</div><h3>Memory pathway</h3></div><div class="legend"><span><i class="green"></i> Found / hit</span><span><i class="red"></i> Not found / miss</span><span><i class="blue"></i> Current step</span></div></div>
+        <div class="pathway">
+          <div class="memory-card cpu" id="cardCPU"><div class="card-top"><span class="kind">PROCESSOR</span><span class="state" id="stateCPU">READY</span></div><div class="symbol">⚙</div><h4>CPU</h4><p>Needs a piece of data</p><div class="data-slot" id="dataCPU">Waiting for request</div></div>
+          <div class="connector" id="lineCPU"><span class="arrow">↓</span><small>request / data</small></div>
+          <div class="memory-card" id="cardL1"><div class="card-top"><span class="kind">LEVEL 1</span><span class="state" id="stateL1">WAITING</span></div><div class="symbol">⚡</div><h4>L1 Cache</h4><p>Smallest and fastest cache</p><div class="facts"><span>Capacity <b>4 blocks</b></span><span>Example time <b>1 ns</b></span></div><div class="data-slot" id="dataL1">Empty</div></div>
+          <div class="connector" id="lineL1"><span class="arrow">↓</span><small>if miss</small></div>
+          <div class="memory-card" id="cardL2"><div class="card-top"><span class="kind">LEVEL 2</span><span class="state" id="stateL2">WAITING</span></div><div class="symbol">⚡</div><h4>L2 Cache</h4><p>Bigger, usually slower than L1</p><div class="facts"><span>Capacity <b>8 blocks</b></span><span>Example time <b>4 ns</b></span></div><div class="data-slot" id="dataL2">Empty</div></div>
+          <div class="connector" id="lineL2"><span class="arrow">↓</span><small>if miss</small></div>
+          <div class="memory-card" id="cardL3"><div class="card-top"><span class="kind">LEVEL 3</span><span class="state" id="stateL3">WAITING</span></div><div class="symbol">⚡</div><h4>L3 Cache</h4><p>Last-level cache before RAM</p><div class="facts"><span>Capacity <b>16 blocks</b></span><span>Example time <b>12 ns</b></span></div><div class="data-slot" id="dataL3">Empty</div></div>
+          <div class="connector" id="lineL3"><span class="arrow">↓</span><small>if miss</small></div>
+          <div class="memory-card ram" id="cardRAM"><div class="card-top"><span class="kind">MAIN MEMORY</span><span class="state" id="stateRAM">WAITING</span></div><div class="symbol">▦</div><h4>RAM</h4><p>Holds programs and data in use</p><div class="facts"><span>Example time <b>100 ns</b></span></div><div class="data-slot" id="dataRAM">Pages: 5, 8, 12, 20…</div></div>
+          <div class="connector" id="lineRAM"><span class="arrow">↓</span><small>page fault only</small></div>
+          <div class="memory-card ssd" id="cardSSD"><div class="card-top"><span class="kind">SECONDARY STORAGE</span><span class="state" id="stateSSD">WAITING</span></div><div class="symbol">▤</div><h4>SSD</h4><p>Persistent storage; much slower</p><div class="facts"><span>Example time <b>100,000 ns</b></span></div><div class="data-slot" id="dataSSD">Stored pages</div></div>
+        </div>
+        <div class="explanation" aria-live="polite"><div class="explain-icon" id="explainIcon">ⓘ</div><div><div class="explain-kicker" id="explainKicker">READY TO LEARN</div><h3 id="explainTitle">Start an example</h3><p id="explainText">The CPU asks for data. The system checks the fastest cache first, then moves to slower levels only when needed.</p><div class="why" id="whyText">Why this matters: faster memory is closer to the CPU, but it is smaller and more expensive per byte.</div></div></div>
+      </section>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="panel data-panel"><div class="section-label">03 · SEE THE ACTUAL CONTENTS</div><h3>What is stored at each level?</h3><p class="sub">Each little tile represents a sample data block or memory page. The highlighted tile is the requested data.</p>
+        <div class="contents-grid">
+          <div><div class="contents-title">L1 cache <span id="useL1">0 / 4</span></div><div class="tiles" id="tilesL1"></div></div>
+          <div><div class="contents-title">L2 cache <span id="useL2">0 / 8</span></div><div class="tiles" id="tilesL2"></div></div>
+          <div><div class="contents-title">L3 cache <span id="useL3">0 / 16</span></div><div class="tiles" id="tilesL3"></div></div>
+          <div><div class="contents-title">RAM pages <span id="useRAM">8 resident</span></div><div class="tiles" id="tilesRAM"></div></div>
+        </div>
+      </article>
+      <article class="panel trace-panel"><div class="section-label">04 · SIMPLE PROCESS STORY</div><h3>What has happened so far?</h3><ol id="story"><li class="empty-story">Your steps will appear here in plain English.</li></ol></article>
+    </section>
+
+    <section class="panel takeaway">
+      <div><div class="section-label">REMEMBER THIS</div><h3>Three simple rules</h3></div>
+      <div class="rules"><div><b>1. Search from fast to slow</b><p>CPU checks L1, then L2, then L3, then RAM.</p></div><div><b>2. A hit stops the search</b><p>When the data is found, the system does not need to search lower levels for that read.</p></div><div><b>3. SSD is a different situation</b><p>SSD is involved when the required memory page is not in RAM and the operating system must bring it in.</p></div></div>
+      <p class="disclaimer">Teaching model: the times and capacities are illustrative, not specifications for a particular processor. Real CPUs use additional mechanisms (such as address translation, TLBs, cache lines, prefetching and write policies). The SSD path represents a virtual-memory page fault, not an ordinary cache miss.</p>
+    </section>
+  </main>
+  <footer>MEMORY HIERARCHY VISUAL LAB <span>HTML · CSS · JAVASCRIPT · NO BACKEND REQUIRED</span></footer>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
